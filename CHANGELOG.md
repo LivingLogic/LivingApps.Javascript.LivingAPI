@@ -1,5 +1,13 @@
 # Changes
 
+## 1.42.0 (2026-12-01)
+
+`Control` has the new attributes `params` and `userparams` for the parameters
+of the control (those for all users and those of the current user). Both are
+part of the UL4ON dump (after the translations, i.e. before the attributes
+of the subclasses), but they are always `null` for now.
+
+
 ## 1.41.0 (2026-11-26)
 
 App parameters can now have a version that is specific to the current user
