@@ -741,7 +741,7 @@ TemplateLibrary.prototype._ul4attrs = new Set(["id", "version", "label", "descri
 
 class WithAttachments extends Base
 {
-	_add_attachment(type, label, namespace, active, value)
+	_add_attachment(type, label, namespace, active, value, ...args)
 	{
 		if (this.attachments === null)
 			this.attachments = new Map();
@@ -752,10 +752,11 @@ class WithAttachments extends Base
 			label,
 			namespace,
 			active,
-			value
+			value,
+			...args
 		);
 
-		this.attachments[`attachment_${this.globals._next_attachment_id += 1}`] = attachment;
+		this.attachments.set(`attachment_${this.globals._next_attachment_id += 1}`, attachment);
 
 		return attachment
 	}
@@ -775,11 +776,17 @@ class WithAttachments extends Base
 		return this._add_attachment(JSONAttachment, label, namespace, active, value);
 	}
 
-	add_file_attachment(label, namespace, active, value)
+	add_file_attachment(label, namespace, active, value, public_=false)
 	{
-		return this._add_attachment(fileAttachment, label, namespace, active, value);
+		return this._add_attachment(FileAttachment, label, namespace, active, value, public_);
 	}
 }
+
+ul4.expose(WithAttachments.prototype.add_note_attachment, ["label", "pk", "namespace", "pk", "active", "pk", "value", "pk"]);
+ul4.expose(WithAttachments.prototype.add_url_attachment, ["label", "pk", "namespace", "pk", "active", "pk", "value", "pk"]);
+ul4.expose(WithAttachments.prototype.add_json_attachment, ["label", "pk", "namespace", "pk", "active", "pk", "value", "pk"]);
+// The JS parameter is named `public_`, since `public` is a reserved word.
+ul4.expose(WithAttachments.prototype.add_file_attachment, ["label", "pk", "namespace", "pk", "active", "pk", "value", "pk", "public", "pk=", false]);
 
 class TranslationsType extends ul4.Type
 {
@@ -1562,7 +1569,7 @@ App._legacy_typename_attrs = new Map([
 ]);
 App.prototype._ul4onattrs = ["globals", "internal_id", "_name", "_description", "lang", "appgroup", "_typename_grammatical_gender", "_typename_nominative_singular", "_typename_genitive_singular", "_typename_dative_singular", "_typename_accusative_singular", "_typename_nominative_plural", "_typename_genitive_plural", "_typename_dative_plural", "_typename_accusative_plural",
 	"startlink", "image", "createdby", "controls", "records", "record_start", "record_count", "record_total", "installation", "categories", "params", "views", "datamanagement_identifier", "basetable", "primarykey", "insertprocedure", "updateprocedure", "deleteprocedure", "templates", "createdat", "updatedat", "updatedby", "superid", "favorite", "_active_view", "datasource", "main", "ai_generated", "viewtemplates", "filter_default", "sort_default", "filter_owndata", "_permissions", "data_actions", "attachments", "order", "translations", "template_library_version", "userparams"];
-App.prototype._ul4attrs = new Set(["id", "globals", "name", "description", "translations", "lang", "appgroup", "group", "main", "order", "ai_generated", "typename_grammatical_gender", "typename_nominative_singular", "typename_genitive_singular", "typename_dative_singular", "typename_accusative_singular", "typename_nominative_plural", "typename_genitive_plural", "typename_dative_plural", "typename_accusative_plural", "typename", "startlink", "image", "createdat", "createdby", "updatedat", "updatedby", "controls", "layout_controls", "records", "record_start", "record_count", "record_total", "installation", "categories", "params", "userparams", "views", "menus", "panels", "datasource", "datamanagement_identifier", "insert", "favorite", "_active_view", "filter_default", "sort_default", "filter_owndata", "permissions", "data_actions", "attachments", "template_library_version", "template_url", "new_embedded_url", "new_standalone_url", "home_url", "datamanagement_url", "import_url", "tasks_url", /*"formbuilder_url", "tasks_config_url",*/ "datamanagement_config_url", "permissions_url", "datamanageview_url"]);
+App.prototype._ul4attrs = new Set(["id", "globals", "name", "description", "translations", "lang", "appgroup", "group", "main", "order", "ai_generated", "typename_grammatical_gender", "typename_nominative_singular", "typename_genitive_singular", "typename_dative_singular", "typename_accusative_singular", "typename_nominative_plural", "typename_genitive_plural", "typename_dative_plural", "typename_accusative_plural", "typename", "startlink", "image", "createdat", "createdby", "updatedat", "updatedby", "controls", "layout_controls", "records", "record_start", "record_count", "record_total", "installation", "categories", "params", "userparams", "views", "menus", "panels", "datasource", "datamanagement_identifier", "insert", "favorite", "_active_view", "filter_default", "sort_default", "filter_owndata", "permissions", "data_actions", "attachments", "template_library_version", "template_url", "new_embedded_url", "new_standalone_url", "home_url", "datamanagement_url", "import_url", "tasks_url", /*"formbuilder_url", "tasks_config_url",*/ "datamanagement_config_url", "permissions_url", "datamanageview_url", "add_note_attachment", "add_url_attachment", "add_json_attachment", "add_file_attachment"]);
 ul4.expose(App.prototype[ul4.symbols.call], ["values", "**"], {"needsobject": true});
 ul4.expose(App.prototype.insert, ["values", "**"], {"needsobject": true});
 ul4.expose(App.prototype.template_url, ["identifier", "p", "record", "p=", null, "params", "**"]);
@@ -1657,7 +1664,7 @@ export class AppGroup extends WithAttachments
 	}
 };
 AppGroup.prototype._ul4onattrs = ["globals", "_name", "_description", "image", "apps", "main_app", "params", "attachments", "translations"];
-AppGroup.prototype._ul4attrs = new Set(["globals", "id", "name", "description", "translations", "image", "apps", "main_app", "params", "attachments"]);
+AppGroup.prototype._ul4attrs = new Set(["globals", "id", "name", "description", "translations", "image", "apps", "main_app", "params", "attachments", "add_note_attachment", "add_url_attachment", "add_json_attachment", "add_file_attachment"]);
 
 
 class ViewType extends ul4.Type
@@ -1972,6 +1979,9 @@ export class Record extends WithAttachments
 
 	delete()
 	{
+		// A second call doesn't do anything.
+		if (this._is_deleted)
+			return undefined;
 		let result = this.app.globals.handler.delete(this);
 		this._is_deleted = true;
 		return result;
@@ -2116,7 +2126,7 @@ export class Record extends WithAttachments
 };
 
 Record.prototype._ul4onattrs = ["app", "createdat", "createdby", "updatedat", "updatedby", "updatecount", "_sparsevalues", "attachments", "details", "errors", "_sparsefielderrors", "_sparsefieldlookupdata"];
-Record.prototype._ul4attrs = new Set(["id", "app", "createdat", "createdby", "updatedat", "updatedby", "updatecount", "values", "fields", "attachments", "details", "children", "errors", "template_url", "edit_embedded_url", "edit_standalone_url"]);
+Record.prototype._ul4attrs = new Set(["id", "app", "createdat", "createdby", "updatedat", "updatedby", "updatecount", "values", "fields", "attachments", "details", "children", "errors", "template_url", "edit_embedded_url", "edit_standalone_url", "add_note_attachment", "add_url_attachment", "add_json_attachment", "add_file_attachment"]);
 ul4.expose(Record.prototype.is_dirty, []);
 ul4.expose(Record.prototype.has_errors, []);
 ul4.expose(Record.prototype.delete, []);
@@ -6669,7 +6679,7 @@ export class User extends WithAttachments
 };
 
 User.prototype._ul4onattrs = ["_id", "gender", "title", "firstname", "surname", "initials", "email", "streetname", "streetnumber", "zip", "city", "phone", "fax", "lang", "image", "summary", "interests", "personalwebsite", "companywebsite", "company", "position", "department", "keyviews", "globals", "colorscheme", "attachments"];
-User.prototype._ul4attrs = new Set(["id", "globals", "_id", "gender", "title", "firstname", "surname", "initials", "email", "streetname", "streetnumber", "zip", "city", "phone", "fax", "lang", "image", "summary", "interests", "personalwebsite", "companywebsite", "company", "position", "department", "keyviews", "colorscheme", "attachments"]);
+User.prototype._ul4attrs = new Set(["id", "globals", "_id", "gender", "title", "firstname", "surname", "initials", "email", "streetname", "streetnumber", "zip", "city", "phone", "fax", "lang", "image", "summary", "interests", "personalwebsite", "companywebsite", "company", "position", "department", "keyviews", "colorscheme", "attachments", "add_note_attachment", "add_url_attachment", "add_json_attachment", "add_file_attachment"]);
 
 
 class FileType extends ul4.Type
@@ -6868,15 +6878,39 @@ let fileattachmenttype = new FileAttachmentType("la", "FileAttachment", "A file 
 
 export class FileAttachment extends Attachment
 {
+	constructor(id, owner, label, namespace, active, value, public_=false)
+	{
+		super(id, owner, label, namespace, active, value);
+		// Is the file publicly accessible, i.e. can it be downloaded by
+		// everyone (even without being logged in)?
+		this.public = public_;
+	}
+
 	[ul4.symbols.type]()
 	{
 		return fileattachmenttype;
 	}
+
+	_loadUL4ONAttr(name, value)
+	{
+		if (name === "public")
+			this.public = !!value;
+		else
+			super._loadUL4ONAttr(name, value);
+	}
+
+	_setDefaultUL4ONAttr(name)
+	{
+		if (name === "public")
+			this.public = false;
+		else
+			super._setDefaultUL4ONAttr(name);
+	}
 };
 
 FileAttachment.prototype.type = "fileattachment";
-FileAttachment.prototype._ul4onattrs = [...Attachment.prototype._ul4onattrs, "value"];
-FileAttachment.prototype._ul4attrs = new Set([...Attachment.prototype._ul4onattrs, "value"]);
+FileAttachment.prototype._ul4onattrs = [...Attachment.prototype._ul4onattrs, "value", "public"];
+FileAttachment.prototype._ul4attrs = new Set([...Attachment.prototype._ul4onattrs, "value", "public"]);
 
 
 class JSONAttachmentType extends AttachmentType
