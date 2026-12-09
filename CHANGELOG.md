@@ -1,5 +1,27 @@
 # Changes
 
+## 1.43.0 (2026-12-09)
+
+`Record.delete()` is idempotent now: a second call doesn't call the handler
+again (and returns `undefined`).
+
+`FileAttachment` has the new attribute `public`: Is the file publicly
+accessible, i.e. can it be downloaded by everyone (even without being logged
+in)? `add_file_attachment()` has a new argument for it, which defaults to
+`false`. In UL4 it is named `public`, in Javascript `public_` (since `public`
+is a reserved word). In the UL4ON dump `public` is the last attribute (after
+`value`).
+
+The methods `add_note_attachment()`, `add_url_attachment()`,
+`add_json_attachment()` and `add_file_attachment()` of apps, app groups,
+records and users can be called from UL4 templates now.
+
+`add_file_attachment()` failed with a `ReferenceError`. This has been fixed.
+The `add_*_attachment()` methods now really add the new attachment to the
+map `attachments` (before they set a property on the `Map` object, so the
+attachment couldn't be found via `attachments.get()` or by iterating).
+
+
 ## 1.42.0 (2026-12-01)
 
 `Control` has the new attributes `params` and `userparams` for the parameters
