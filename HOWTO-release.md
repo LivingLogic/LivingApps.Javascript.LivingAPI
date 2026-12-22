@@ -27,7 +27,11 @@ you see.
 
 	(using the correct version number).
 
-2.	Bump the version number in `package.json`. Since the version number is
+2.	Make sure that the UL4 version in `rollup.config.js` (in the `paths` of
+	the outputs `dist/esm-static/livingapi.js` and `dist/esm-npm/livingapi.js`)
+	is the one that `dependencies` in `package.json` requires.
+
+3.	Bump the version number in `package.json`. Since the version number is
 	incorporated into the generated source and the generated source is checked
 	in, you have to build the release files, after you update the version number
 	like this:
@@ -38,13 +42,14 @@ you see.
 
 	This should rebuild `dist/umd/livingapi.js`, `dist/umd/livingapi.js.map`,
 	`dist/esm-node/livingapi.js`, `dist/esm-node/livingapi.js.map`,
-	`dist/esm-static/livingapi.js` and `dist/esm-static/livingapi.js.map`.
+	`dist/esm-static/livingapi.js`, `dist/esm-static/livingapi.js.map`,
+	`dist/esm-npm/livingapi.js` and `dist/esm-npm/livingapi.js.map`.
 
-3.	Update UL4 and LivingAPI version number in the example code in `README.md`.
+4.	Update UL4 and LivingAPI version number in the example code in `README.md`.
 
-4.	Check in the resulting changes.
+5.	Check in the resulting changes.
 
-5.	Close the release branch with the following command:
+6.	Close the release branch with the following command:
 
 	```
 	git flow release finish x.y.z
@@ -52,7 +57,7 @@ you see.
 
 	(using the same version number that you used in step 1).
 
-6.	Push all changes to the internal Gitlab instance with:
+7.	Push all changes to the internal Gitlab instance with:
 
 	```
 	git push --all

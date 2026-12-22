@@ -1,5 +1,12 @@
 # Changes
 
+## HEAD
+
+Update to UL4 1.20.0. `dist/esm-static/livingapi.js` and
+`dist/esm-npm/livingapi.js` now import this version too (before they still
+imported UL4 1.16.1).
+
+
 ## 1.43.0 (2026-12-09)
 
 `Record.delete()` is idempotent now: a second call doesn't call the handler
