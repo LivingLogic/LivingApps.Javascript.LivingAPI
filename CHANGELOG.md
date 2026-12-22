@@ -1,6 +1,6 @@
 # Changes
 
-## HEAD
+## 1.44.0 (2026-12-22)
 
 Update to UL4 1.20.0. `dist/esm-static/livingapi.js` and
 `dist/esm-npm/livingapi.js` now import this version too (before they still
